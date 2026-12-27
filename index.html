@@ -93,6 +93,30 @@
       background: var(--accent-soft);
     }
 
+    .card-flex {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: var(--accent-soft);
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+    }
+
     .card-title { font-weight: 600; font-size: 0.98rem; }
     .card-meta { color: var(--muted); font-size: 0.84rem; margin-top: 2px; }
 
@@ -281,15 +305,19 @@
   </div>
 
   <script>
+    const FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="#f5e8ee"/><circle cx="60" cy="46" r="20" fill="#9b3d63"/><path d="M24 108c4-22 20-34 36-34s32 12 36 34" fill="#9b3d63"/></svg>'
+    );
+
     const STYLES = [
-      { id: "knots", name: "Knotless Braids", duration: "3h 30m", price: 25000 },
-      { id: "silk", name: "Silk Press & Trim", duration: "1h 30m", price: 15000 },
-      { id: "locs", name: "Loc Retwist & Style", duration: "2h 00m", price: 18000 }
+      { id: "knots", name: "Knotless Braids", duration: "3h 30m", price: 25000, img: "https://images.unsplash.com/photo-1605497788044-5a32c7078486?auto=format&fit=crop&w=200&q=80" },
+      { id: "silk", name: "Silk Press & Trim", duration: "1h 30m", price: 15000, img: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=200&q=80" },
+      { id: "locs", name: "Loc Retwist & Style", duration: "2h 00m", price: 18000, img: "https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?auto=format&fit=crop&w=200&q=80" }
     ];
 
     const STYLISTS = [
-      { id: "ada", name: "Adaeze Okafor", area: "GRA, Port Harcourt", rating: "4.9 ★" },
-      { id: "blessing", name: "Blessing Effiong", area: "State Housing, Calabar", rating: "4.8 ★" }
+      { id: "ada", name: "Adaeze Okafor", area: "GRA, Port Harcourt", rating: "4.9 ★", avatar: "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=200&q=80" },
+      { id: "blessing", name: "Blessing Effiong", area: "State Housing, Calabar", rating: "4.8 ★", avatar: "https://images.unsplash.com/photo-1589156280159-27698a70f29e?auto=format&fit=crop&w=200&q=80" }
     ];
 
     const state = {
@@ -316,7 +344,14 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "card" + (state.style.id === s.id ? " selected" : "");
-        btn.innerHTML = `<div class="card-title">${s.name}</div><div class="card-meta">${s.duration} • ${formatNGN(s.price)}</div>`;
+        btn.innerHTML = `
+          <div class="card-flex">
+            <div class="avatar"><img src="${s.img}" alt="${s.name}" loading="lazy" onerror="this.src='${FALLBACK_IMG}'"></div>
+            <div>
+              <div class="card-title">${s.name}</div>
+              <div class="card-meta">${s.duration} • ${formatNGN(s.price)}</div>
+            </div>
+          </div>`;
         btn.onclick = () => { state.style = s; renderLists(); };
         styleList.appendChild(btn);
       });
@@ -327,7 +362,14 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "card" + (state.stylist.id === st.id ? " selected" : "");
-        btn.innerHTML = `<div class="card-title">${st.name}</div><div class="card-meta">${st.area} • ${st.rating}</div>`;
+        btn.innerHTML = `
+          <div class="card-flex">
+            <div class="avatar"><img src="${st.avatar}" alt="${st.name}" loading="lazy" onerror="this.src='${FALLBACK_IMG}'"></div>
+            <div>
+              <div class="card-title">${st.name}</div>
+              <div class="card-meta">${st.area} • ${st.rating}</div>
+            </div>
+          </div>`;
         btn.onclick = () => { state.stylist = st; renderLists(); };
         stylistList.appendChild(btn);
       });
