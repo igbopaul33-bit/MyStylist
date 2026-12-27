@@ -3,17 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MyStylist — Client Hair Booking</title>
+  <title>MyStylist — Book Hair Stylists</title>
   <style>
     :root {
-      --bg: #faf7f5;
+      --bg: #f6f2f0;
       --surface: #ffffff;
       --ink: #1a1517;
       --muted: #6c6266;
       --accent: #9b3d63;
+      --accent-dark: #7d2e4e;
       --accent-soft: #f5e8ee;
       --border: #e8dfe3;
       --success: #1b7f5c;
+      --success-soft: #e6f4ee;
+      --warn: #b45309;
     }
 
     * { box-sizing: border-box; }
@@ -34,61 +37,104 @@
       display: flex;
       flex-direction: column;
       border-inline: 1px solid var(--border);
+      position: relative;
     }
 
     header {
-      padding: 14px 18px;
+      padding: 14px 16px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       position: sticky;
       top: 0;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(8px);
-      z-index: 10;
+      z-index: 20;
     }
 
     .brand {
-      font-weight: 700;
+      font-weight: 800;
       font-size: 1.15rem;
       letter-spacing: -0.02em;
+      color: var(--accent);
     }
 
-    .step-pill {
+    .header-meta {
       font-size: 0.78rem;
+      color: var(--muted);
       font-weight: 600;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 4px 10px;
-      border-radius: 999px;
     }
 
     main {
-      padding: 18px;
+      padding: 16px;
+      padding-bottom: 84px;
       flex: 1;
     }
 
     .screen { display: none; }
     .screen.active { display: block; }
 
-    h1, h2 { margin: 0 0 6px; font-size: 1.25rem; }
-    p.lead { margin: 0 0 16px; color: var(--muted); font-size: 0.92rem; }
+    h1 { margin: 0 0 4px; font-size: 1.35rem; }
+    h2 { margin: 0 0 6px; font-size: 1.15rem; }
+    h3 { margin: 14px 0 8px; font-size: 0.95rem; }
+    p.lead { margin: 0 0 14px; color: var(--muted); font-size: 0.9rem; }
+
+    .search-box {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font: inherit;
+      background: #fcfafb;
+      margin-bottom: 10px;
+    }
+
+    .search-box:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
 
     .grid { display: grid; gap: 10px; }
 
     .card {
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
+      border-radius: 14px;
+      padding: 12px;
       background: var(--surface);
-      cursor: pointer;
       transition: border-color 0.15s, background 0.15s;
-      text-align: left;
-      width: 100%;
     }
 
-    .card:hover, .card.selected {
+    .card.selected {
       border-color: var(--accent);
       background: var(--accent-soft);
     }
@@ -99,9 +145,11 @@
       gap: 12px;
     }
 
+    .card-body { flex: 1; min-width: 0; }
+
     .avatar {
-      width: 48px;
-      height: 48px;
+      width: 52px;
+      height: 52px;
       border-radius: 50%;
       overflow: hidden;
       background: var(--accent-soft);
@@ -109,86 +157,205 @@
       border: 1px solid var(--border);
     }
 
+    .avatar.square { border-radius: 10px; }
     .avatar img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      border-radius: 50%;
       display: block;
     }
 
-    .card-title { font-weight: 600; font-size: 0.98rem; }
-    .card-meta { color: var(--muted); font-size: 0.84rem; margin-top: 2px; }
+    .card-title { font-weight: 700; font-size: 0.96rem; }
+    .card-meta { color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
+    .price-tag { font-weight: 700; color: var(--accent); font-size: 0.9rem; margin-top: 4px; }
 
-    .row {
+    .card-actions {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.92rem;
-    }
-
-    .row:last-child { border-bottom: none; }
-
-    label {
-      display: block;
-      font-size: 0.84rem;
-      font-weight: 600;
-      margin: 12px 0 6px;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 11px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font: inherit;
-      background: var(--surface);
-    }
-
-    .stars { display: flex; gap: 8px; margin: 10px 0 16px; }
-    .star-btn {
-      font-size: 1.5rem;
-      background: none;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 6px 12px;
-      cursor: pointer;
-    }
-    .star-btn.active { border-color: var(--accent); background: var(--accent-soft); }
-
-    .actions {
-      display: flex;
-      gap: 10px;
-      padding: 14px 18px;
-      border-top: 1px solid var(--border);
-      background: var(--surface);
+      gap: 8px;
+      margin-top: 10px;
     }
 
     button.btn {
-      flex: 1;
-      padding: 12px 14px;
+      padding: 9px 14px;
       border-radius: 10px;
       border: 1px solid var(--border);
       font: inherit;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
       background: var(--surface);
       color: var(--ink);
     }
 
+    button.btn.sm { padding: 7px 12px; font-size: 0.8rem; }
+    button.btn.full { width: 100%; padding: 12px; font-size: 0.94rem; }
+
     button.btn.primary {
       background: var(--accent);
       border-color: var(--accent);
       color: #fff;
     }
+    button.btn.primary:hover { background: var(--accent-dark); }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    .row:last-child { border-bottom: none; }
+    .row.total { font-weight: 800; color: var(--ink); font-size: 0.98rem; }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin: 12px 0 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font: inherit;
+      background: var(--surface);
+    }
+
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .slot {
+      padding: 9px 6px;
+      text-align: center;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--surface);
+    }
+    .slot.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .toggle-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
 
     .badge-ok {
       display: inline-block;
+      background: var(--success-soft);
       color: var(--success);
       font-weight: 700;
-      margin-bottom: 6px;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    /* Chat */
+    .chat-box {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      height: 330px;
+      overflow-y: auto;
+      background: #fcfafb;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .msg {
+      max-width: 82%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      line-height: 1.4;
+    }
+    .msg.stylist {
+      align-self: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .msg.me {
+      align-self: flex-end;
+      background: var(--accent);
+      color: #fff;
+    }
+    .msg-time {
+      font-size: 0.68rem;
+      opacity: 0.7;
+      margin-top: 3px;
+      display: block;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .stars { display: flex; gap: 8px; margin: 10px 0 14px; }
+    .star-btn {
+      font-size: 1.4rem;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 11px;
+      cursor: pointer;
+    }
+    .star-btn.active { border-color: var(--accent); background: var(--accent-soft); }
+
+    /* Bottom Nav */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+    }
+
+    .nav-btn {
+      border: none;
+      background: none;
+      padding: 10px 4px;
+      font: inherit;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .nav-btn.active { color: var(--accent); }
+    .empty-state {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
     }
   </style>
 </head>
@@ -196,252 +363,107 @@
   <div class="app">
     <header>
       <div class="brand">MyStylist</div>
-      <div class="step-pill" id="stepIndicator">Screen 1 of 8</div>
+      <div class="header-meta" id="headerMeta">Explore</div>
     </header>
 
     <main>
-      <!-- 1. Welcome -->
-      <section class="screen active" data-title="Welcome">
-        <h1>Book trusted hair stylists</h1>
-        <p class="lead">Browse styles, pick your stylist, lock in a time, pay securely, and rate your finish.</p>
-        <div class="card selected">
-          <div class="card-title">Client Booking Flow</div>
-          <div class="card-meta">Port Harcourt &amp; Calabar • Instant slot confirmation</div>
+      <!-- EXPLORE: Search + Filters + Styles -->
+      <section class="screen active" id="screen-explore">
+        <h1>Find your next style</h1>
+        <p class="lead">Search braids, silk press, locs, or stylists near you.</p>
+
+        <input type="search" id="searchInput" class="search-box" placeholder="Search styles or stylists (e.g. braids, Ada)..." />
+
+        <div class="chips" id="categoryChips">
+          <button type="button" class="chip active" data-cat="All">All</button>
+          <button type="button" class="chip" data-cat="Braids">Braids</button>
+          <button type="button" class="chip" data-cat="Natural">Natural</button>
+          <button type="button" class="chip" data-cat="Locs">Locs</button>
+          <button type="button" class="chip" data-cat="Wigs">Wigs</button>
+        </div>
+
+        <div class="grid" id="styleResults"></div>
+      </section>
+
+      <!-- STYLISTS: Location filter + Book/Chat -->
+      <section class="screen" id="screen-stylists">
+        <h1>Top stylists</h1>
+        <p class="lead">Filter by city and book or message directly.</p>
+
+        <div class="chips" id="cityChips">
+          <button type="button" class="chip active" data-city="All">All Cities</button>
+          <button type="button" class="chip" data-city="Port Harcourt">Port Harcourt</button>
+          <button type="button" class="chip" data-city="Calabar">Calabar</button>
+        </div>
+
+        <div class="grid" id="stylistResults"></div>
+      </section>
+
+      <!-- BOOKING: Date, Time, Deposit Calculator, Confirm -->
+      <section class="screen" id="screen-book">
+        <h2>Complete your booking</h2>
+        <p class="lead">Pick your date, time, and payment option.</p>
+
+        <div class="card selected" id="selectedSummaryCard" style="margin-bottom:12px;">
+          <div class="card-title" id="bookStyleName">Knotless Braids</div>
+          <div class="card-meta" id="bookStylistName">with Adaeze Okafor • Port Harcourt</div>
+          <div class="price-tag" id="bookBasePrice">₦25,000</div>
+        </div>
+
+        <label for="bookDate">Choose date</label>
+        <input type="date" id="bookDate" />
+
+        <label>Choose time slot</label>
+        <div class="slot-grid" id="timeSlots">
+          <button type="button" class="slot" data-time="09:00 AM">09:00 AM</button>
+          <button type="button" class="slot active" data-time="11:30 AM">11:30 AM</button>
+          <button type="button" class="slot" data-time="02:00 PM">02:00 PM</button>
+          <button type="button" class="slot" data-time="04:30 PM">04:30 PM</button>
+          <button type="button" class="slot" data-time="06:00 PM">06:00 PM</button>
+        </div>
+
+        <label>Service location</label>
+        <div class="toggle-group" id="locationToggle">
+          <button type="button" class="slot active" data-loc="Studio" data-fee="0">Studio (+₦0)</button>
+          <button type="button" class="slot" data-loc="Home Service" data-fee="5000">Home (+₦5,000)</button>
+        </div>
+
+        <label>Payment option</label>
+        <div class="toggle-group" id="depositToggle">
+          <button type="button" class="slot active" data-mode="deposit">Pay 30% Deposit</button>
+          <button type="button" class="slot" data-mode="full">Pay Full Amount</button>
+        </div>
+
+        <label for="clientNotes">Notes for stylist (optional)</label>
+        <textarea id="clientNotes" rows="2" placeholder="Hair length, color, or landmark..."></textarea>
+
+        <div class="card" style="margin-top:12px;">
+          <div class="row"><span>Service price</span><span id="calcService">₦25,000</span></div>
+          <div class="row"><span>Home service fee</span><span id="calcFee">₦0</span></div>
+          <div class="row"><span>Total cost</span><strong id="calcTotal">₦25,000</strong></div>
+          <div class="row total"><span>Due now</span><span id="calcDueNow" style="color:var(--accent)">₦7,500</span></div>
+          <div class="row"><span>Balance at chair</span><span id="calcBalance">₦17,500</span></div>
+        </div>
+
+        <button type="button" class="btn primary full" id="confirmBookingBtn" style="margin-top:14px;">
+          Confirm Booking
+        </button>
+
+        <div id="confirmationBox" class="card" style="display:none; margin-top:12px; border-color:var(--success); background:var(--success-soft);">
+          <div class="badge-ok">Booking Confirmed</div>
+          <div class="card-title" id="confText">Confirmed!</div>
+          <div class="card-meta" id="confRef">Reference: MS-0000</div>
+          <div class="card-actions">
+            <button type="button" class="btn primary sm" id="confChatBtn">Message Stylist</button>
+          </div>
         </div>
       </section>
 
-      <!-- 2. Browse Styles -->
-      <section class="screen" data-title="Browse Styles">
-        <h2>Choose a style</h2>
-        <p class="lead">Select a service to see available stylists.</p>
-        <div class="grid" id="styleList"></div>
-      </section>
-
-      <!-- 3. Select Stylist -->
-      <section class="screen" data-title="Select Stylist">
-        <h2>Pick your stylist</h2>
-        <p class="lead">Verified professionals with transparent pricing.</p>
-        <div class="grid" id="stylistList"></div>
-      </section>
-
-      <!-- 4. Schedule -->
-      <section class="screen" data-title="Schedule">
-        <h2>Date &amp; time</h2>
-        <p class="lead">Choose when you want your appointment.</p>
-        <label for="bookingDate">Date</label>
-        <input type="date" id="bookingDate" />
-        <label for="bookingTime">Time slot</label>
-        <select id="bookingTime">
-          <option value="09:00">09:00 AM</option>
-          <option value="11:30">11:30 AM</option>
-          <option value="14:00">02:00 PM</option>
-          <option value="16:30">04:30 PM</option>
-        </select>
-        <label for="clientNotes">Hair notes (optional)</label>
-        <textarea id="clientNotes" rows="3" placeholder="Length, color preference, or home/studio note..."></textarea>
-      </section>
-
-      <!-- 5. Booking Summary -->
-      <section class="screen" data-title="Summary">
-        <h2>Booking summary</h2>
-        <p class="lead">Review your details before payment.</p>
-        <div class="card">
-          <div class="row"><span>Style</span><strong id="sumStyle">—</strong></div>
-          <div class="row"><span>Stylist</span><strong id="sumStylist">—</strong></div>
-          <div class="row"><span>When</span><strong id="sumWhen">—</strong></div>
-          <div class="row"><span>Total</span><strong id="sumPrice">—</strong></div>
-        </div>
-      </section>
-
-      <!-- 6. Payment -->
-      <section class="screen" data-title="Payment">
-        <h2>Payment method</h2>
-        <p class="lead">Prototype checkout — no real charge is made.</p>
-        <div class="grid" id="payList">
-          <button type="button" class="card selected" data-pay="Card / Transfer">
-            <div class="card-title">Card or Bank Transfer</div>
-            <div class="card-meta">Instant reference confirmation</div>
-          </button>
-          <button type="button" class="card" data-pay="Pay on Arrival">
-            <div class="card-title">Pay at Chair</div>
-            <div class="card-meta">Settle directly with your stylist</div>
-          </button>
-        </div>
-      </section>
-
-      <!-- 7. Confirmation -->
-      <section class="screen" data-title="Confirmed">
-        <div class="badge-ok">Booking Confirmed</div>
-        <h2>You're on the calendar</h2>
-        <p class="lead">Reference <strong id="bookingRef">MS-8042</strong></p>
-        <div class="card">
-          <div class="row"><span>Service</span><strong id="confService">—</strong></div>
-          <div class="row"><span>Payment</span><strong id="confPay">—</strong></div>
-          <div class="row"><span>Status</span><strong>Scheduled</strong></div>
-        </div>
-      </section>
-
-      <!-- 8. Rating -->
-      <section class="screen" data-title="Rate Visit">
-        <h2>Rate your stylist</h2>
-        <p class="lead">How did your appointment go?</p>
-        <div class="stars" id="starGroup">
-          <button type="button" class="star-btn" data-rating="1">★</button>
-          <button type="button" class="star-btn" data-rating="2">★</button>
-          <button type="button" class="star-btn" data-rating="3">★</button>
-          <button type="button" class="star-btn" data-rating="4">★</button>
-          <button type="button" class="star-btn active" data-rating="5">★</button>
-        </div>
-        <label for="reviewText">Feedback</label>
-        <textarea id="reviewText" rows="3" placeholder="Share a quick note for future clients..."></textarea>
-        <p class="card-meta" id="ratingSaved"></p>
-      </section>
-    </main>
-
-    <div class="actions">
-      <button type="button" class="btn" id="backBtn">Back</button>
-      <button type="button" class="btn primary" id="nextBtn">Continue</button>
-    </div>
-  </div>
-
-  <script>
-    const FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="#f5e8ee"/><circle cx="60" cy="46" r="20" fill="#9b3d63"/><path d="M24 108c4-22 20-34 36-34s32 12 36 34" fill="#9b3d63"/></svg>'
-    );
-
-    const STYLES = [
-      { id: "knots", name: "Knotless Braids", duration: "3h 30m", price: 25000, img: "https://images.unsplash.com/photo-1605497788044-5a32c7078486?auto=format&fit=crop&w=200&q=80" },
-      { id: "silk", name: "Silk Press & Trim", duration: "1h 30m", price: 15000, img: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=200&q=80" },
-      { id: "locs", name: "Loc Retwist & Style", duration: "2h 00m", price: 18000, img: "https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?auto=format&fit=crop&w=200&q=80" }
-    ];
-
-    const STYLISTS = [
-      { id: "ada", name: "Adaeze Okafor", area: "GRA, Port Harcourt", rating: "4.9 ★", avatar: "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=200&q=80" },
-      { id: "blessing", name: "Blessing Effiong", area: "State Housing, Calabar", rating: "4.8 ★", avatar: "https://images.unsplash.com/photo-1589156280159-27698a70f29e?auto=format&fit=crop&w=200&q=80" }
-    ];
-
-    const state = {
-      step: 0,
-      style: STYLES[0],
-      stylist: STYLISTS[0],
-      date: new Date(Date.now() + 86400000).toISOString().slice(0, 10),
-      time: "11:30",
-      payment: "Card / Transfer",
-      rating: 5
-    };
-
-    const screens = [...document.querySelectorAll(".screen")];
-    const stepIndicator = document.getElementById("stepIndicator");
-    const backBtn = document.getElementById("backBtn");
-    const nextBtn = document.getElementById("nextBtn");
-
-    const formatNGN = (amount) => "₦" + amount.toLocaleString("en-NG");
-
-    function renderLists() {
-      const styleList = document.getElementById("styleList");
-      styleList.innerHTML = "";
-      STYLES.forEach((s) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "card" + (state.style.id === s.id ? " selected" : "");
-        btn.innerHTML = `
-          <div class="card-flex">
-            <div class="avatar"><img src="${s.img}" alt="${s.name}" loading="lazy" onerror="this.src='${FALLBACK_IMG}'"></div>
-            <div>
-              <div class="card-title">${s.name}</div>
-              <div class="card-meta">${s.duration} • ${formatNGN(s.price)}</div>
-            </div>
-          </div>`;
-        btn.onclick = () => { state.style = s; renderLists(); };
-        styleList.appendChild(btn);
-      });
-
-      const stylistList = document.getElementById("stylistList");
-      stylistList.innerHTML = "";
-      STYLISTS.forEach((st) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "card" + (state.stylist.id === st.id ? " selected" : "");
-        btn.innerHTML = `
-          <div class="card-flex">
-            <div class="avatar"><img src="${st.avatar}" alt="${st.name}" loading="lazy" onerror="this.src='${FALLBACK_IMG}'"></div>
-            <div>
-              <div class="card-title">${st.name}</div>
-              <div class="card-meta">${st.area} • ${st.rating}</div>
-            </div>
-          </div>`;
-        btn.onclick = () => { state.stylist = st; renderLists(); };
-        stylistList.appendChild(btn);
-      });
-    }
-
-    function syncSummary() {
-      state.date = document.getElementById("bookingDate").value || state.date;
-      state.time = document.getElementById("bookingTime").value || state.time;
-
-      document.getElementById("sumStyle").textContent = state.style.name;
-      document.getElementById("sumStylist").textContent = state.stylist.name;
-      document.getElementById("sumWhen").textContent = `${state.date} at ${state.time}`;
-      document.getElementById("sumPrice").textContent = formatNGN(state.style.price);
-
-      document.getElementById("confService").textContent = `${state.style.name} with ${state.stylist.name}`;
-      document.getElementById("confPay").textContent = `${state.payment} (${formatNGN(state.style.price)})`;
-    }
-
-    function renderStep() {
-      screens.forEach((el, i) => el.classList.toggle("active", i === state.step));
-      stepIndicator.textContent = `Screen ${state.step + 1} of ${screens.length}`;
-      backBtn.disabled = state.step === 0;
-
-      if (state.step === 4 || state.step === 6) syncSummary();
-
-      if (state.step === screens.length - 1) {
-        nextBtn.textContent = "Submit Rating";
-      } else if (state.step === 5) {
-        nextBtn.textContent = "Confirm Booking";
-      } else {
-        nextBtn.textContent = "Continue";
-      }
-    }
-
-    document.getElementById("bookingDate").value = state.date;
-    document.getElementById("bookingTime").value = state.time;
-
-    document.querySelectorAll("#payList .card").forEach((btn) => {
-      btn.onclick = () => {
-        document.querySelectorAll("#payList .card").forEach((b) => b.classList.remove("selected"));
-        btn.classList.add("selected");
-        state.payment = btn.dataset.pay;
-      };
-    });
-
-    document.querySelectorAll(".star-btn").forEach((btn) => {
-      btn.onclick = () => {
-        state.rating = Number(btn.dataset.rating);
-        document.querySelectorAll(".star-btn").forEach((b) => {
-          b.classList.toggle("active", Number(b.dataset.rating) <= state.rating);
-        });
-      };
-    });
-
-    backBtn.onclick = () => {
-      if (state.step > 0) {
-        state.step -= 1;
-        renderStep();
-      }
-    };
-
-    nextBtn.onclick = () => {
-      if (state.step < screens.length - 1) {
-        state.step += 1;
-        renderStep();
-      } else {
-        document.getElementById("ratingSaved").textContent = `Saved ${state.rating}/5 rating for ${state.stylist.name} (local demo).`;
-      }
-    };
-
-    renderLists();
-    renderStep();
-  </script>
-</body>
-</html>
+      <!-- CHAT: Real interactive stylist replies -->
+      <section class="screen" id="screen-chat">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <div>
+            <h2 style="margin:0;" id="chatHeaderName">Adaeze Okafor</h2>
+            <p class="lead" style="margin:0; font-size:0.8rem;">Online • Replies instantly</p>
+          </div>
+          <select id="chatStylistSelect" style="width:auto; padding:6px
